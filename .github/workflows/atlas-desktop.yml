@@ -144,6 +144,18 @@ jobs:
             return 1
           }
           try "open normally" "open -W /Applications/Wick.app"
+      - uses: actions/checkout@v4
+        with: { path: repo }
+      - name: The install command from the website
+        continue-on-error: true
+        run: |
+          # The exact Terminal command people copy from the website (installs the published release).
+          python3 -c "import html,re;s=open('repo/index.html').read();print(html.unescape(re.search(r'<code>(D=/Applications.*?)</code>',s,re.S).group(1)))" > cmd.sh
+          cat cmd.sh
+          pkill -x Atlas || true
+          zsh cmd.sh
+          sleep 15
+          if pgrep -x Atlas >/dev/null; then echo "RESULT website command: running"; pkill -x Atlas; else echo "RESULT website command: DID NOT STAY OPEN"; exit 1; fi
 
   release:
     needs: [windows, mac, mac-open-test]
